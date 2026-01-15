@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bandobast AI – Police Dashboard</title>
+
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #0f172a;
+      color: #e5e7eb;
+      margin: 0;
+    }
+
+    header {
+      background: #020617;
+      padding: 16px 24px;
+      font-size: 22px;
+      font-weight: bold;
+      color: #38bdf8;
+    }
+
+    .container {
+      padding: 24px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+    }
+
+    .card {
+      background: #020617;
+      border-radius: 14px;
+      padding: 20px;
+      box-shadow: 0 0 12px rgba(0,0,0,0.5);
+    }
+
+    .card h3 {
+      margin-top: 0;
+      color: #22d3ee;
+    }
+
+    .value {
+      font-size: 34px;
+      font-weight: bold;
+      margin: 10px 0;
+    }
+
+    .risk-low { color: #22c55e; }
+    .risk-medium { color: #facc15; }
+    .risk-high { color: #ef4444; }
+
+    button {
+      background: #38bdf8;
+      border: none;
+      padding: 12px 18px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-weight: bold;
+      margin-top: 12px;
+      font-size: 15px;
+    }
+
+    pre {
+      background: #020617;
+      padding: 14px;
+      border-radius: 10px;
+      white-space: pre-wrap;
+      font-size: 14px;
+    }
+
+    iframe {
+      width: 100%;
+      height: 100%;
+      border: none;
+      border-radius: 12px;
+    }
+  </style>
+</head>
+
+<body>
+
+<header>🚓 Bandobast AI – Police Intelligence Dashboard</header>
+
+<div class="container">
+
+  <!-- Crowd Analysis -->
+  <div class="card">
+    <h3>📊 Crowd Analysis</h3>
+    <div>People Count</div>
+    <div class="value" id="peopleCount">-</div>
+
+    <div>Crowd Density</div>
+    <div class="value" id="density">-</div>
+  </div>
+
+  <!-- Risk Level -->
+  <div class="card">
+    <h3>🚨 Risk Assessment</h3>
+    <div class="value" id="riskLevel">-</div>
+    <button onclick="fetchAnalysis()">Run AI Analysis</button>
+  </div>
+
+  <!-- Intelligence Summary -->
+  <div class="card" style="grid-column: span 2;">
+    <h3>🧠 Patrol & Bandobast Intelligence Summary</h3>
+    <pre id="summary">No data yet</pre>
+  </div>
+
+  <!-- Swagger UI Embedded -->
+  <div class="card" style="grid-column: span 2; height: 600px;">
+    <h3>🧪 API Explorer (Swagger UI)</h3>
+    <iframe src="http://127.0.0.1:8000/docs"></iframe>
+  </div>
+
+</div>
+
+<script>
+  async function fetchAnalysis() {
+    const res = await fetch("http://127.0.0.1:8000/analyze");
+    const data = await res.json();
+
+    const people = data.crowd_analysis.people_count;
+    const density = data.crowd_analysis.density;
+    const summary = data.ai_summary.summary;
+
+    document.getElementById("peopleCount").innerText = people;
+    document.getElementById("density").innerText = density;
+
+    let risk = "Low";
+    let riskClass = "risk-low";
+
+    if (density > 0.15) {
+      risk = "High";
+      riskClass = "risk-high";
+    } else if (density > 0.08) {
+      risk = "Medium";
+      riskClass = "risk-medium";
+    }
+
+    const riskEl = document.getElementById("riskLevel");
+    riskEl.innerText = risk;
+    riskEl.className = `value ${riskClass}`;
+
+    document.getElementById("summary").innerText = summary;
+  }
+</script>
+
+</body>
+</html>
